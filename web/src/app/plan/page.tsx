@@ -21,7 +21,6 @@ import {
 } from "@/lib/plans";
 import { getSupabase } from "@/lib/supabase";
 import OfertaPrueba from "@/components/OfertaPrueba";
-import { CUENTA_PAGO, registrarSolicitudPlan } from "@/lib/comprobantePago";
 import type { PlanFinca } from "@/lib/types";
 import Modal from "@/components/Modal";
 import PricingCards from "@/components/PricingCards";
@@ -255,15 +254,10 @@ function PagoManualModal({
   fincaId: string;
   onClose: () => void;
 }) {
-  const [file, setFile] = useState<File | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [enviado, setEnviado] = useState(false);
   // Pago en línea: al tocar "Pagar en línea" se pide la firma al servidor y
-  // se pinta el botón de Bold en `botonRef`. La transferencia queda abajo.
+  // se pinta el botón de Bold en `botonRef`.
   const [boldEstado, setBoldEstado] = useState<"inicio" | "cargando" | "listo" | "error">("inicio");
   const [boldError, setBoldError] = useState<string | null>(null);
-  const [verManual, setVerManual] = useState(false);
   const botonRef = useRef<HTMLDivElement>(null);
   const conDescuento = periodo === "mensual" && mesesDescuento > 0;
   const valor = precioPeriodo(destino, periodo, conDescuento);
@@ -283,50 +277,6 @@ function PagoManualModal({
       setBoldError((e as Error).message);
       setBoldEstado("error");
     }
-  }
-
-  async function handleEnviar() {
-    setError(null);
-    if (destino !== "ganadero" && destino !== "hacienda") return;
-    setEnviando(true);
-    try {
-      await registrarSolicitudPlan({ fincaId, planSolicitado: destino, periodo, file });
-      setEnviado(true);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  if (enviado) {
-    return (
-      <Modal open onClose={onClose} title="Solicitud enviada" eyebrow="Listo">
-        <div className="space-y-4">
-          <p className="text-sm">
-            Recibimos tu solicitud para el plan <strong>{planLabel(destino)}</strong>{" "}
-            ({periodo === "fundador" ? "plan Fundador, 1 año" : periodo === "anual" ? "pago anual" : "pago mensual"})
-            {file ? " con tu comprobante" : ""}. Te confirmamos por correo o WhatsApp en cuanto
-            revisemos el pago, y tu plan queda activo.
-          </p>
-          <p className="text-sm">
-            🎓 Con la activación le enviamos a su correo la <strong>{CURSO_REGALO}</strong> de regalo.
-          </p>
-          {!file && (
-            <p className="text-xs text-muted">
-              Si aún no has enviado el comprobante, mándalo a{" "}
-              <a href="mailto:soporte@rumea.app" className="underline">
-                soporte@rumea.app
-              </a>
-              .
-            </p>
-          )}
-          <button className="btn btn-primary w-full justify-center" onClick={onClose}>
-            Entendido
-          </button>
-        </div>
-      </Modal>
-    );
   }
 
   return (
@@ -398,57 +348,6 @@ function PagoManualModal({
           )}
           {boldError && <div className="text-sm text-danger bg-danger/10 px-3 py-2 rounded-lg">{boldError}</div>}
         </div>
-
-        <button
-          type="button"
-          className="text-sm text-muted underline underline-offset-4 w-full text-center"
-          onClick={() => setVerManual((v) => !v)}
-        >
-          {verManual ? "Ocultar la transferencia" : "Prefiero transferir y subir el comprobante"}
-        </button>
-
-        {verManual && (
-        <>
-        <p className="text-sm text-muted">
-          Transfiere el valor del plan y sube tu comprobante. Te confirmamos y activamos tu
-          plan en cuanto revisemos el pago.
-        </p>
-        <div className="card bg-surface-2 space-y-2 text-sm">
-          <div className="eyebrow">Cuenta bancaria</div>
-          <div><strong>Banco:</strong> {CUENTA_PAGO.banco}</div>
-          <div><strong>Tipo de cuenta:</strong> {CUENTA_PAGO.tipoCuenta}</div>
-          <div><strong>Número:</strong> {CUENTA_PAGO.numeroCuenta}</div>
-          <div><strong>Titular:</strong> {CUENTA_PAGO.titular}</div>
-          <div className="pt-2 border-t border-rule">
-            <strong>Nequi / Daviplata:</strong> {CUENTA_PAGO.nequi}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <span className="eyebrow">Comprobante de pago (foto o PDF)</span>
-          <input
-            type="file"
-            accept="image/*,application/pdf"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
-          <span className="text-[0.68rem] text-subtle">
-            Opcional aquí — si prefieres, puedes mandarlo después a soporte@rumea.app.
-          </span>
-        </div>
-
-        {error && (
-          <div className="text-sm text-danger bg-danger/10 px-3 py-2 rounded-lg">{error}</div>
-        )}
-
-        <button
-          className="btn btn-primary w-full justify-center"
-          onClick={() => void handleEnviar()}
-          disabled={enviando}
-        >
-          {enviando ? "Enviando…" : "Enviar solicitud"}
-        </button>
-        </>
-        )}
       </div>
     </Modal>
   );
