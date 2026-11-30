@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "@/lib/useDB";
 import { useAbrirNuevo } from "@/lib/tutorial";
 import { updateCollection, uid, nowISO } from "@/lib/storage";
-import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
+import { fmtDate, fmtDateShort, fmtNumber, todayISO } from "@/lib/format";
 import { Pesaje, TipoPesaje } from "@/lib/types";
 import Modal from "@/components/Modal";
 import FormRow from "@/components/FormRow";
@@ -120,7 +120,7 @@ export default function PesoPage() {
     const puntos = pesajesOrdenados.filter((p) => p.animalId === filtroAnimal);
     if (puntos.length === 0) return null;
     return puntos.map((p) => ({
-      label: fmtDate(p.fecha).slice(0, 6),
+      label: fmtDateShort(p.fecha),
       value: p.pesoKg,
     }));
   }, [filtroAnimal, pesajesOrdenados]);

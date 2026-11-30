@@ -17,7 +17,7 @@ export default function AreaChart({
   unit = "",
 }: Props) {
   const width = 640;
-  const padL = 42;
+  const padL = 50;
   const padR = 16;
   const padT = 16;
   const padB = 28;
@@ -106,7 +106,7 @@ export default function AreaChart({
               fill="var(--subtle)"
               fontFamily="var(--font-geist-mono)"
             >
-              {t.v}
+              {t.v}{unit ? ` ${unit}` : ""}
             </text>
           </g>
         ))}
