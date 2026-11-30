@@ -39,6 +39,15 @@ export function fmtDate(iso?: string): string {
   });
 }
 
+/** Fecha compacta "DD mmm" (p.ej. "04 nov") para ejes y etiquetas. */
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+export function fmtDateShort(iso?: string): string {
+  if (!iso) return "—";
+  const d = parseDateLocal(iso);
+  if (!d) return "—";
+  return `${String(d.getDate()).padStart(2, "0")} ${MESES_CORTOS[d.getMonth()]}`;
+}
+
 export function fmtDateInput(iso?: string): string {
   if (!iso) return "";
   const d = parseDateLocal(iso);
